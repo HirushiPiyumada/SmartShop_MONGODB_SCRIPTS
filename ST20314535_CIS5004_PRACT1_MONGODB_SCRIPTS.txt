@@ -1,0 +1,333 @@
+// Switch to SmartShop database
+use SmartShopDB_NoSQL;
+
+// ============================================================
+// COLLECTION 1: Customer Reviews (Unstructured / Semi-structured)
+// This CANNOT be efficiently stored in relational tables because:
+//  - Reviews have variable-length text
+//  - Sentiment tags vary per review
+//  - Photos array can be empty or have many items
+//  - Responses from staff are optional and nested
+// ============================================================
+
+db.CustomerReviews.insertMany([
+  {
+    review_id: "REV001",
+    product_id: 1,
+    product_name: "Samsung 4K Smart TV 55\"",
+    customer: {
+      customer_id: 1,
+      name: "James Williams",
+      verified_purchase: true
+    },
+    rating: 5,
+    title: "Absolutely brilliant TV!",
+    review_text: "Bought this for my living room and it completely transformed my movie-watching experience. The picture quality is incredible - colours are vibrant and the HDR is stunning. Setup was straightforward and the smart features work perfectly.",
+    sentiment_tags: ["positive", "picture_quality", "easy_setup", "value_for_money"],
+    helpful_votes: 24,
+    photos: ["review_img_001a.jpg", "review_img_001b.jpg"],
+    purchase_date: ISODate("2024-01-10"),
+    review_date: ISODate("2024-01-20"),
+    branch_purchased: "Cardiff Central",
+    staff_response: {
+      responded_by: "SmartShop Team",
+      response_date: ISODate("2024-01-22"),
+      message: "Thank you for your wonderful review, James! We're thrilled you're enjoying it."
+    }
+  },
+  {
+    review_id: "REV002",
+    product_id: 1,
+    product_name: "Samsung 4K Smart TV 55\"",
+    customer: {
+      customer_id: 7,
+      name: "Noah Thomas",
+      verified_purchase: true
+    },
+    rating: 4,
+    title: "Great TV, remote could be better",
+    review_text: "Picture is excellent and the smart interface is smooth. The remote control feels a bit cheap for the price point. Sound could also be improved - would recommend buying a soundbar alongside. Overall very happy with the purchase.",
+    sentiment_tags: ["positive", "mixed", "picture_quality", "remote_control", "sound_quality"],
+    helpful_votes: 11,
+    photos: [],
+    purchase_date: ISODate("2024-04-08"),
+    review_date: ISODate("2024-04-12"),
+    branch_purchased: "Manchester West",
+    staff_response: null
+  },
+  {
+    review_id: "REV003",
+    product_id: 3,
+    product_name: "Wireless Bluetooth Headphones",
+    customer: {
+      customer_id: 3,
+      name: "Oliver Brown",
+      verified_purchase: true
+    },
+    rating: 5,
+    title: "Best headphones under £100!",
+    review_text: "Exceptional sound quality and the noise cancellation is superb. Battery lasts around 30 hours which is perfect for long commutes. Very comfortable for extended listening sessions. Build quality feels premium despite the affordable price.",
+    sentiment_tags: ["positive", "sound_quality", "battery_life", "comfort", "value_for_money"],
+    helpful_votes: 38,
+    photos: ["review_img_003a.jpg"],
+    purchase_date: ISODate("2024-02-05"),
+    review_date: ISODate("2024-02-10"),
+    branch_purchased: "Manchester West",
+    staff_response: {
+      responded_by: "Customer Care",
+      response_date: ISODate("2024-02-11"),
+      message: "Thank you Oliver! We love hearing feedback like this."
+    }
+  },
+  {
+    review_id: "REV004",
+    product_id: 8,
+    product_name: "Coffee Maker Deluxe",
+    customer: {
+      customer_id: 9,
+      name: "Harry Roberts",
+      verified_purchase: true
+    },
+    rating: 3,
+    title: "Good but runs hot",
+    review_text: "Makes decent coffee and the 12-cup capacity is useful for the office. However the machine gets extremely hot on the outside which seems like a safety concern. The timer function is excellent. Customer service was helpful when I raised the heat issue.",
+    sentiment_tags: ["mixed", "safety_concern", "capacity", "timer", "customer_service"],
+    helpful_votes: 7,
+    photos: [],
+    purchase_date: ISODate("2024-05-12"),
+    review_date: ISODate("2024-05-20"),
+    branch_purchased: "Cardiff Central",
+    staff_response: {
+      responded_by: "Product Team",
+      response_date: ISODate("2024-05-21"),
+      message: "Thank you for flagging this Harry. The external warmth is within safety standards but we'll pass this feedback to our product team."
+    }
+  },
+  {
+    review_id: "REV005",
+    product_id: 5,
+    product_name: "Women's Yoga Leggings",
+    customer: {
+      customer_id: 4,
+      name: "Sophie Davies",
+      verified_purchase: true
+    },
+    rating: 5,
+    title: "Perfect for yoga and running!",
+    review_text: "I've bought these in three different colours now - they are so comfortable and stay in place during intense yoga sessions. The material is thick enough to not be see-through. Machine washable and the colour hasn't faded after many washes. Highly recommend!",
+    sentiment_tags: ["positive", "comfort", "quality", "value_for_money", "repeat_purchase"],
+    helpful_votes: 52,
+    photos: ["review_img_005a.jpg", "review_img_005b.jpg", "review_img_005c.jpg"],
+    purchase_date: ISODate("2024-02-18"),
+    review_date: ISODate("2024-03-01"),
+    branch_purchased: "SmartShop Online",
+    staff_response: null
+  },
+  {
+    review_id: "REV006",
+    product_id: 11,
+    product_name: "Protein Shake Vanilla 1kg",
+    customer: {
+      customer_id: 11,
+      name: "Jack Baker",
+      verified_purchase: true
+    },
+    rating: 4,
+    title: "Mixes well, taste is good",
+    review_text: "Been using this for 3 months now as part of my post-workout routine. Mixes easily with no lumps. Vanilla flavour is pleasant - not overly sweet. Good macros for the price. Only slight downside is the packaging seal isn't great.",
+    sentiment_tags: ["positive", "taste", "nutrition", "value_for_money", "packaging_issue"],
+    helpful_votes: 19,
+    photos: [],
+    purchase_date: ISODate("2024-06-03"),
+    review_date: ISODate("2024-07-10"),
+    branch_purchased: "Manchester West",
+    staff_response: null
+  }
+]);
+
+// ============================================================
+// COLLECTION 2: Website Logs (High Volume / Clickstream Data)
+// This represents the kind of data that cannot go in SQL:
+//  - Millions of records per day
+//  - Schema varies by event type
+//  - Needs fast write throughput
+// ============================================================
+
+db.WebsiteLogs.insertMany([
+  {
+    log_id: "LOG001",
+    session_id: "sess_abc123",
+    timestamp: ISODate("2024-10-08T09:12:33Z"),
+    customer_id: 7,
+    event_type: "page_view",
+    page_url: "/products/electronics/samsung-tv-55",
+    referrer: "https://www.google.com",
+    device: {
+      type: "desktop",
+      os: "Windows 11",
+      browser: "Chrome 120"
+    },
+    location: { city: "Manchester", country: "GB" },
+    session_duration_seconds: 245,
+    items_viewed: [1],
+    conversion: false
+  },
+  {
+    log_id: "LOG002",
+    session_id: "sess_abc123",
+    timestamp: ISODate("2024-10-08T09:16:18Z"),
+    customer_id: 7,
+    event_type: "add_to_cart",
+    page_url: "/cart",
+    device: {
+      type: "desktop",
+      os: "Windows 11",
+      browser: "Chrome 120"
+    },
+    location: { city: "Manchester", country: "GB" },
+    cart_state: {
+      items: [{ product_id: 1, quantity: 1, price: 499.99 }],
+      cart_total: 499.99
+    },
+    conversion: false
+  },
+  {
+    log_id: "LOG003",
+    session_id: "sess_abc123",
+    timestamp: ISODate("2024-10-08T09:20:45Z"),
+    customer_id: 7,
+    event_type: "purchase",
+    page_url: "/checkout/confirmation",
+    device: {
+      type: "desktop",
+      os: "Windows 11",
+      browser: "Chrome 120"
+    },
+    location: { city: "Manchester", country: "GB" },
+    order_id: 19,
+    order_total: 614.97,
+    payment_method: "Card",
+    conversion: true
+  },
+  {
+    log_id: "LOG004",
+    session_id: "sess_def456",
+    timestamp: ISODate("2024-10-22T11:30:00Z"),
+    customer_id: null,   // anonymous visitor
+    event_type: "page_view",
+    page_url: "/products/clothing",
+    referrer: "https://www.instagram.com",
+    device: {
+      type: "mobile",
+      os: "iOS 17",
+      browser: "Safari"
+    },
+    location: { city: "Bristol", country: "GB" },
+    session_duration_seconds: 90,
+    items_viewed: [4, 5, 6],
+    conversion: false
+  },
+  {
+    log_id: "LOG005",
+    session_id: "sess_ghi789",
+    timestamp: ISODate("2024-11-05T14:20:00Z"),
+    customer_id: 9,
+    event_type: "search",
+    page_url: "/search",
+    search_query: "bluetooth headphones",
+    search_results_count: 8,
+    clicked_result: 3,
+    device: {
+      type: "tablet",
+      os: "Android 14",
+      browser: "Chrome Mobile"
+    },
+    location: { city: "Cardiff", country: "GB" },
+    conversion: false
+  }
+]);
+
+// ============================================================
+// NOSQL QUERIES (MongoDB)
+// ============================================================
+
+// Query 1: Find all 5-star reviews for a specific product
+db.CustomerReviews.find(
+  { product_id: 1, rating: 5 },
+  { title: 1, review_text: 1, "customer.name": 1, review_date: 1 }
+).sort({ helpful_votes: -1 });
+
+// Query 2: Average rating per product
+db.CustomerReviews.aggregate([
+  {
+    $group: {
+      _id: { product_id: "$product_id", product_name: "$product_name" },
+      avgRating: { $avg: "$rating" },
+      totalReviews: { $sum: 1 },
+      totalHelpfulVotes: { $sum: "$helpful_votes" }
+    }
+  },
+  { $sort: { avgRating: -1 } }
+]);
+
+// Query 3: Sentiment tag frequency analysis (for BI)
+db.CustomerReviews.aggregate([
+  { $unwind: "$sentiment_tags" },
+  {
+    $group: {
+      _id: "$sentiment_tags",
+      count: { $sum: 1 }
+    }
+  },
+  { $sort: { count: -1 } },
+  { $limit: 10 }
+]);
+
+// Query 4: Reviews that received staff responses
+db.CustomerReviews.find(
+  { staff_response: { $ne: null } },
+  { review_id: 1, "customer.name": 1, rating: 1, title: 1, "staff_response.responded_by": 1 }
+);
+
+// Query 5: Website conversion rate by device type
+db.WebsiteLogs.aggregate([
+  { $match: { event_type: { $in: ["page_view", "purchase"] } } },
+  {
+    $group: {
+      _id: "$device.type",
+      totalSessions: { $sum: 1 },
+      conversions: { $sum: { $cond: ["$conversion", 1, 0] } }
+    }
+  },
+  {
+    $project: {
+      deviceType: "$_id",
+      totalSessions: 1,
+      conversions: 1,
+      conversionRate: {
+        $multiply: [
+          { $divide: ["$conversions", "$totalSessions"] },
+          100
+        ]
+      }
+    }
+  }
+]);
+
+// Query 6: Most viewed products from web logs
+db.WebsiteLogs.aggregate([
+  { $match: { event_type: "page_view", items_viewed: { $exists: true } } },
+  { $unwind: "$items_viewed" },
+  {
+    $group: {
+      _id: "$items_viewed",
+      viewCount: { $sum: 1 }
+    }
+  },
+  { $sort: { viewCount: -1 } },
+  { $limit: 5 }
+]);
+
+// ============================================================
+// END OF MONGODB SCRIPTS
+// ============================================================
