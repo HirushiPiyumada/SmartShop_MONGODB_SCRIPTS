@@ -1,5 +1,5 @@
 // Switch to SmartShop database
-use SmartShopDB_NoSQL;
+use SmartShopDB;
 
 // ============================================================
 // COLLECTION 1: Customer Reviews (Unstructured / Semi-structured)
